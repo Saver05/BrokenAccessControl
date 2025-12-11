@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Broken Access Control</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+        }
+        input {
+            padding: 5px;
+            width: 200px;
+        }
+        button {
+            margin-top: 10px;
+            padding: 7px 15px;
+        }
+        #output {
+            margin-top: 20px;
+            white-space: pre-wrap;
+            border: 1px solid #ddd;
+            padding: 10px;
+            background: #f9f9f9;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Login</h1>
+
+<label>
+    Username:
+    <input type="text" id="username" placeholder="Enter username" />
+</label>
+
+<label>
+    Password:
+    <input type="password" id="password" placeholder="Enter password" />
+</label>
+
+<button id="loginBtn">Submit</button>
+
+<div id="output"></div>
+
+<script>
+    const output = document.getElementById("output");
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+
+        const username = document.getElementById("username").value;
+        const password = document.getElementById("password").value;
+
+        try {
+            const startResponse = await fetch("/start_login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ username, password })
+            });
+
+            const startJson = await startResponse.json();
+
+            const loginResponse = await fetch("/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(startJson)
+            });
+
+            const loginText = await loginResponse.text();
+
+            output.textContent += loginText;
+
+        } catch (err) {
+            console.error(err);
+            output.textContent = "Error: " + err.message;
+        }
+    });
+</script>
+
+</body>
+</html>
